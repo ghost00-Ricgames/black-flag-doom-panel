@@ -1,0 +1,72 @@
+# One-time maintainer-authorized GitHub-only release for Doom Panel v2.1.0.
+# Delete this workflow after its successful run; routine pushes must not publish.
+name: Publish approved Doom Panel v2.1.0
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  publish-approved-v210:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved production commit
+        uses: actions/checkout@v4
+
+      - name: Verify exact version and manifest
+        env:
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(jq -r '.id' module.json)" = "black-flag-doom-panel"
+          test "$(jq -r '.version' module.json)" = "2.1.0"
+          test "$(jq -r '.manifest' module.json)" = "https://raw.githubusercontent.com/${REPO}/main/module.json"
+          test "$(jq -r '.download' module.json)" = "https://github.com/${REPO}/releases/download/v2.1.0/black-flag-doom-panel.zip"
+
+      - name: Run automated checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/main.mjs
+          for test_file in tests/*.mjs; do
+            node "$test_file"
+          done
+
+      - name: Build root-flat installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -q -r dist/black-flag-doom-panel.zip \
+            module.json scripts/main.mjs \
+            templates/doom-panel.html templates/doom-overlay.html \
+            styles/style.css styles/app-v2-overlay.css \
+            styles/milestone2.css styles/milestone3.css styles/compact-panel.css \
+            lang/en.json LICENSE THIRD-PARTY-NOTICES.md
+          unzip -t dist/black-flag-doom-panel.zip
+          test "$(unzip -Z1 dist/black-flag-doom-panel.zip | wc -l)" -eq 12
+          for required in module.json LICENSE THIRD-PARTY-NOTICES.md; do
+            unzip -Z1 dist/black-flag-doom-panel.zip | grep -qx "$required"
+          done
+
+      - name: Create approved GitHub Release and upload ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v2.1.0 >/dev/null 2>&1; then
+            echo "v2.1.0 already exists; refusing to overwrite an existing release"
+            exit 1
+          fi
+          gh release create v2.1.0 dist/black-flag-doom-panel.zip \
+            --target "$GITHUB_SHA" \
+            --title "Black Flag Doom Panel v2.1.0" \
+            --notes-file RELEASE-NOTES-v2.1.0.md \
+            --latest
+          echo "Published GitHub-only v2.1.0 release with its installer ZIP."
