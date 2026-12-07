@@ -1,6 +1,6 @@
 # Release Checklist — GitHub-Only Distribution
 
-Current published module: **v2.0.0** (2026-10-24). This document describes **future** releases. There is no Foundry-directory publisher workflow.
+Current GitHub release: **v2.1.0** (2026-12-07). This document describes future releases. There is no Foundry-directory publisher workflow.
 
 ## Pre-release
 
@@ -14,7 +14,7 @@ Current published module: **v2.0.0** (2026-10-24). This document describes **fut
 
 ## GitHub release (manual initiation)
 
-1. Merge the reviewed PR to `main` after approval. A push to `main` runs **tests and packaging only**. It does not create a tag, GitHub Release, or Foundry directory submission.
+1. Merge the reviewed PR to `main` after approval. Normally a push to `main` runs **tests and packaging only**. A one-time explicitly authorized workflow was used for v2.1.0 and must be removed after that release; normal pushes must not publish.
 2. Check that the stable manifest at `https://raw.githubusercontent.com/ghost00-Ricgames/black-flag-doom-panel/main/module.json` contains the intended version and the matching versioned download link.
 3. Create a GitHub release for the reviewed commit with the matching **vX.Y.Z** tag, initially as a draft if practical. When published, the `release: published` workflow checks the tag against `module.json`, builds a clean ZIP and attaches `black-flag-doom-panel.zip`.
 4. Wait for GitHub Actions to finish successfully before telling users to install/update. Verify the asset is available at the manifest's `download` URL and contains root-level `module.json`, `LICENSE`, and `THIRD-PARTY-NOTICES.md`.

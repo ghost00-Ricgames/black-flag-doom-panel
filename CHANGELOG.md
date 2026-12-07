@@ -1,10 +1,10 @@
 # Changelog
 
-## 2.1.0-dev.1 — Foundry 14.371 compatibility and movable counter (unreleased)
+## 2.1.0 — Foundry 14.371 review and movable counter
 - Review Foundry 14.371 security-related API changes; no risky document-create, Setting reassignment, or script-macro workflow used.
 - Allow dragging and keyboard movement of the Doom overlay; persist and restore client-local position while keeping it inside the viewport (issue #3).
 - Add overlay interaction regression tests. No changes to Doom logic, combat flags, or sound behavior.
-- Broad V14 compatibility retained; 14.371 live verification pending.
+- Broad V14 compatibility retained; automated tests passed, live 14.371 multiplayer acceptance remains outstanding.
 
 ## 2.0.0 — Foundry V14 update (released 2026-10-24)
 - Stable release through GitHub manifests, independent of Foundry's official listing.
