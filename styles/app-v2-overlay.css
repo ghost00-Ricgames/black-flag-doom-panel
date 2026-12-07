@@ -2,9 +2,8 @@
    Loaded after the module's existing styles/style.css. */
 .bfdp-overlay-app {
     position: fixed !important;
-    top: 25% !important;
-    left: 15% !important;
-    transform: translateY(-50%) !important;
+    /* ApplicationV2#setPosition controls the actual coordinates, not !important CSS. */
+    transform: none !important;
     width: max-content !important;
     height: max-content !important;
     min-width: 0 !important;
@@ -28,7 +27,7 @@
     overflow: visible;
 }
 
-/* Only the selector receives clicks; the rest of the overlay stays transparent. */
+/* The selector and drag handle receive clicks; the rest remains transparent. */
 .bfdp-overlay-app .doom-overlay-controls,
 .bfdp-overlay-app #doom-combat-selector {
     pointer-events: auto !important;
@@ -53,4 +52,19 @@
     border: 1px solid #aa5555;
     border-radius: 4px;
     font-size: 11px;
+}
+
+/* Drag the glowing counter without blocking the canvas elsewhere. */
+.bfdp-overlay-app .doom-glass-container {
+    pointer-events: auto !important;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.bfdp-overlay-app .doom-glass-container:active {
+    cursor: grabbing;
+}
+.bfdp-overlay-app .doom-glass-container:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
 }

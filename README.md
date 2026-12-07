@@ -2,14 +2,14 @@
 
 Doom Bank tracking for **Tales of the Valiant / Black Flag** on **Foundry V14**.
 
-**Version 2.0.0** is distributed through GitHub Releases. Compatible Foundry V14 installations can install it through the stable manifest URL below.
+**Production: v2.0.0.** Feature testing branch: **v2.1.0-dev.1** targeting Foundry **14.371**. The experimental version is not a published stable release. Production remains installable through the stable manifest URL below.
 
 ## Features
 
 - **Monster Vault Doom by default.** Adds the encounter CRs of hostile creatures to establish starting Doom: total CR 0–4: 1; 5–8: 2; 9–12: 3; 13–16: 4; 17–20: 5; 21+: 6.
 - **Optional Expanded Doom** from the Game Master's Guide, **off by default**: qualifying precombat additions (maximum initial Doom twice the normal bank), recovery of previously spent Doom, and additional spending options.
 - **Compact GM panel:** one-click spends, manual override, a collapsible GMG section, and explanatory hover popups. Once-per-encounter actions become unavailable after use.
-- **Player-facing Doom overlay:** keeps the bank visible and synchronized. When more than one eligible combat is running, players can choose the encounter their overlay follows.
+- **Player-facing Doom overlay:** keeps the bank visible and synchronized. When more than one eligible combat is running, players can choose the encounter their overlay follows. In the v2.1 test branch, drag the counter or move it with arrow keys; its position is remembered per browser.
 - **Combat-scoped Doom:** each encounter keeps a separate, persistent bank; only the currently active GM may modify its state.
 - **Audio options:** individual start/gain/spend sound controls, replacement audio paths, master volume, and local mute.
 
@@ -72,3 +72,13 @@ The optional *Game Master's Guide* Expanded Doom controls implement game procedu
 - Audio preferences: [issue #1](https://github.com/ghost00-Ricgames/black-flag-doom-panel/issues/1), completed in v2.0.0. Future request: [movable counter, issue #3](https://github.com/ghost00-Ricgames/black-flag-doom-panel/issues/3).
 
 Original code: MIT. BFRD-derived material: CC BY 4.0 with attribution. Previous versions remain available in GitHub Releases.
+
+## Development preview: 14.371 and movable overlay
+
+This feature branch targets Foundry **14.371**. The platform's new document-ID, Setting reassignment, and player script-macro security rules are not invoked by Doom Panel; the code retains ordinary Combat flag writes and registration of settings at init. The audio file picker continues to use Foundry's `FilePathField`.
+
+- Development test manifest (isolated from stable): `https://raw.githubusercontent.com/ghost00-Ricgames/black-flag-doom-panel/feature/v14-371-movable-overlay/module.json`
+- The preview has not been verified in a live Foundry 14.371 GM/player session; keep your production world on v2.0.0.
+- Drag the glowing Doom counter to move it. Its coordinates are saved as a browser-local setting, not a shared world setting. Keyboard: focus the counter and press arrow keys (Shift = larger steps).
+- On narrow screens or a window resize, the counter is kept within the viewport.
+- This implements the requested behavior in [issue #3](https://github.com/ghost00-Ricgames/black-flag-doom-panel/issues/3) but the issue stays open until live acceptance.

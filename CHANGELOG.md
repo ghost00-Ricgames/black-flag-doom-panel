@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0-dev.1 — Foundry 14.371 compatibility and movable counter (unreleased)
+- Review Foundry 14.371 security-related API changes; no risky document-create, Setting reassignment, or script-macro workflow used.
+- Allow dragging and keyboard movement of the Doom overlay; persist and restore client-local position while keeping it inside the viewport (issue #3).
+- Add overlay interaction regression tests. No changes to Doom logic, combat flags, or sound behavior.
+- Broad V14 compatibility retained; 14.371 live verification pending.
+
 ## 2.0.0 — Foundry V14 update (released 2026-10-24)
 - Stable release through GitHub manifests, independent of Foundry's official listing.
 - Monster Vault Doom rules, optional Expanded Doom, compact GM controls, hover explanations, per-combat persistence, player encounter selection, and configurable sound.

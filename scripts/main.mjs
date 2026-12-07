@@ -465,6 +465,23 @@ class DoomPanel extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
+
+/**
+ * Keep a frameless Doom overlay inside the visible browser viewport.
+ * No document, Combat flag, or shared world setting is modified by dragging.
+ */
+function clampOverlayPosition(left, top, element) {
+  const viewport = globalThis.window;
+  if (!viewport?.innerWidth || !viewport?.innerHeight) return { left, top };
+  const rect = element?.getBoundingClientRect?.();
+  const width = Math.max(0, rect?.width ?? 260);
+  const height = Math.max(0, rect?.height ?? 100);
+  return {
+    left: Math.round(Math.max(0, Math.min(left, Math.max(0, viewport.innerWidth - width)))),
+    top: Math.round(Math.max(0, Math.min(top, Math.max(0, viewport.innerHeight - height))))
+  };
+}
+
 class DoomOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "doom-overlay-window",
@@ -493,8 +510,89 @@ class DoomOverlay extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
+  // Restore the browser's chosen location once per overlay instance.
+  // The overlay is intentionally shared by GM and player views within this browser.
+  positionRestored = false;
+
+  savePosition(left, top) {
+    const position = clampOverlayPosition(left, top, this.element);
+    this.setPosition(position);
+    void game.settings.set(MODULE_ID, "overlayPosition", position)
+      .catch(error => reportError("save overlay position", error));
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
+
+    const viewport = globalThis.window;
+    const handle = this.element.querySelector(".doom-glass-container");
+    if (viewport && handle) {
+      if (!this.positionRestored) {
+        const saved = game.settings.get(MODULE_ID, "overlayPosition");
+        const rect = this.element.getBoundingClientRect();
+        const valid = Number.isFinite(saved?.left) && Number.isFinite(saved?.top);
+        const left = valid ? saved.left : Math.round(viewport.innerWidth * 0.15);
+        const top = valid ? saved.top : Math.round(viewport.innerHeight * 0.25 - rect.height / 2);
+        this.setPosition(clampOverlayPosition(left, top, this.element));
+        this.positionRestored = true;
+      } else {
+        // Keep a previously chosen position visible after window or content resize.
+        const rect = this.element.getBoundingClientRect();
+        const adjusted = clampOverlayPosition(rect.left, rect.top, this.element);
+        if (adjusted.left !== Math.round(rect.left) || adjusted.top !== Math.round(rect.top)) {
+          this.setPosition(adjusted);
+        }
+      }
+
+      handle.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
+        const origin = this.element.getBoundingClientRect();
+        const startX = event.clientX;
+        const startY = event.clientY;
+        const pointerId = event.pointerId;
+        let moved = false;
+
+        const onMove = next => {
+          if (next.pointerId !== pointerId) return;
+          const dx = next.clientX - startX;
+          const dy = next.clientY - startY;
+          if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+          moved = true;
+          this.setPosition(clampOverlayPosition(origin.left + dx, origin.top + dy, this.element));
+        };
+        const onFinish = next => {
+          if (next.pointerId !== pointerId) return;
+          handle.removeEventListener("pointermove", onMove);
+          handle.removeEventListener("pointerup", onFinish);
+          handle.removeEventListener("pointercancel", onFinish);
+          if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+          if (moved) {
+            const rect = this.element.getBoundingClientRect();
+            this.savePosition(rect.left, rect.top);
+          }
+        };
+
+        event.preventDefault();
+        handle.setPointerCapture?.(pointerId);
+        handle.addEventListener("pointermove", onMove);
+        handle.addEventListener("pointerup", onFinish);
+        handle.addEventListener("pointercancel", onFinish);
+      });
+
+      // Keyboard users can also reposition the frameless counter.
+      handle.addEventListener("keydown", event => {
+        const step = event.shiftKey ? 25 : 10;
+        const offset = {
+          ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+          ArrowUp: [0, -step], ArrowDown: [0, step]
+        }[event.key];
+        if (!offset) return;
+        event.preventDefault();
+        const rect = this.element.getBoundingClientRect();
+        this.savePosition(rect.left + offset[0], rect.top + offset[1]);
+      });
+    }
+
     this.element.querySelector("#doom-combat-selector")?.addEventListener("change", async event => {
       const id = event.currentTarget.value;
       if (!playerCombatOptions().some(combat => combat.id === id)) return;
@@ -530,6 +628,12 @@ Hooks.once("init", () => {
     type: String,
     default: "",
     onChange: () => syncVisibleApplications()
+  });
+
+  game.settings.register(MODULE_ID, "overlayPosition", {
+    name: "Doom counter position (local)",
+    scope: "client", config: false, type: Object,
+    default: { left: null, top: null }
   });
 
   // World settings are GM-controlled, so all clients hear the same chosen
